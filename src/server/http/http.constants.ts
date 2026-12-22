@@ -1,0 +1,17 @@
+import "server-only"
+
+export const HTTP_STATUS = {
+  OK: 200,
+  CREATED: 201,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  INTERNAL_SERVER_ERROR: 500,
+} as const
+
+export const PRISMA_ERROR_CODE = {
+  UNIQUE_VIOLATION: "P2002",
+  RECORD_NOT_FOUND: "P2025",
+} as const
