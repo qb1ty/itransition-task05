@@ -38,7 +38,7 @@ export default function LoginForm() {
   return (
     <AuthLayout
       eyebrow="Start your journey"
-      title="Sign in to The App"
+      title="Sign in to qb1ty application"
       footer={
         <>
           Don{"'"}t have an account?{" "}
