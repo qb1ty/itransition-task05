@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id String @id @default(uuid())
+
+  name         String
+  email        String @unique
+  passwordHash String @map("password_hash")
+
+  status UserStatus @default(UNVERIFIED)
+
+  verificationToken String?  @unique @map("verification_token")
+  lastLoginAt       DateTime @map("last_login_at")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([lastLoginAt])
+  @@map("user")
+}
+
+enum UserStatus {
+  UNVERIFIED
+  ACTIVE
+  BLOCKED
+}
