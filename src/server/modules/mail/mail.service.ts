@@ -1,41 +1,35 @@
 import "server-only"
-import { Resend } from "resend"
-import { DEFAULT_MAIL_FROM } from "./constants/main.constants"
+import nodemailer, { type Transporter } from "nodemailer"
+import {
+  DEFAULT_SMTP_HOST,
+  DEFAULT_SMTP_PORT,
+  SMTP_SECURE_PORT,
+} from "./constants/mail.constants"
 import { buildVerificationEmail } from "./templates/mail.templates"
-import type { SendEmailOptions } from "./types/mail.types"
+import type { SendEmailOptions, SmtpConfig } from "./types/mail.types"
 
 export class MailService {
   public async send(options: SendEmailOptions): Promise<void> {
-    const client = this.createClient()
-    const from = process.env.MAIL_FROM?.trim() || DEFAULT_MAIL_FROM
+    const config = this.resolveConfig()
 
-    if (!client) {
+    if (!config) {
       console.warn(
-        `[mail] RESEND_API_KEY not set. Email to ${options.to} (${options.subject}):\n${options.html}`,
+        `[mail] SMTP credentials not set. Email to ${options.to} (${options.subject}):\n${options.html}`,
       )
-
       return
     }
 
+    const transporter = this.createTransporter(config)
+
     try {
-      const { error } = await client.emails.send({
-        from,
+      await transporter.sendMail({
+        from: config.from,
         to: options.to,
         subject: options.subject,
         html: options.html,
       })
-
-      if (error) {
-        console.error(
-          `[mail] Failed to send email to ${options.to}:`,
-          error.message,
-        )
-      }
     } catch (error) {
-      console.error(
-        `[mail] Unexpected error sending email to ${options.to}:`,
-        error,
-      )
+      console.error(`[mail] Failed to send email to ${options.to}:`, error)
     }
   }
 
@@ -44,9 +38,42 @@ export class MailService {
     return this.send({ to, ...template })
   }
 
-  private createClient(): Resend | null {
-    const apiKey = process.env.RESEND_API_KEY?.trim()
-    return apiKey ? new Resend(apiKey) : null
+  private resolveConfig(): SmtpConfig | null {
+    const user = process.env.SMTP_USER?.trim()
+    const pass = process.env.SMTP_PASS?.trim()
+
+    if (!user || !pass) {
+      return null
+    }
+
+    const parsedPort = Number(process.env.SMTP_PORT)
+    const port =
+      Number.isFinite(parsedPort) && parsedPort > 0
+        ? parsedPort
+        : DEFAULT_SMTP_PORT
+
+    return {
+      host: process.env.SMTP_HOST?.trim() || DEFAULT_SMTP_HOST,
+      port,
+      secure: port === SMTP_SECURE_PORT,
+      user,
+      pass,
+      from:
+        process.env.MAIL_FROM?.trim() ||
+        `Арсен Сапарбек itransition task 5 <${user}>`,
+    }
+  }
+
+  private createTransporter(config: SmtpConfig): Transporter {
+    return nodemailer.createTransport({
+      host: config.host,
+      port: config.port,
+      secure: config.secure,
+      auth: {
+        user: config.user,
+        pass: config.pass,
+      },
+    })
   }
 }
 

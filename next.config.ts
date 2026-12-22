@@ -1,7 +1,7 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["bcrypt", "pg"],
+  serverExternalPackages: ["bcrypt", "pg", "nodemailer"],
   turbopack: {
     rules: {
       "*.css": {
