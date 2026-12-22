@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  postgres:
+    container_name: itransition_postgres
+    image: postgres:15
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data_itransition_task_05_1:/var/lib/postgresql/data
+
+volumes:
+  postgres_data_itransition_task_05_1:
